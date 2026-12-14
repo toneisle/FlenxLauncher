@@ -1,0 +1,9 @@
+*.exe
+*.zip
+*.dll
+*.pdb
+Game/
+instances/
+*.event
+sync-folder.txt
+session-profile.txt

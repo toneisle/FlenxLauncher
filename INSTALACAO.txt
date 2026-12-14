@@ -1,0 +1,11 @@
+FlenxLauncher + Bedrock para Windows x64
+
+Envie FlenxLauncher-Setup.exe. Abra o arquivo, escolha uma pasta e clique em Instalar. Ao terminar, clique em Abrir launcher. Os arquivos do Bedrock 1.26.7003.0 estão incluídos no pacote.
+
+A conta Microsoft, a licença do Minecraft e os componentes Xbox/Gaming Services são necessários para o login e os serviços online. O funcionamento em um PC sem esses componentes ainda precisa ser verificado.
+
+Para o preset de desempenho, abra o jogo uma vez, feche todas as janelas do Bedrock e use Desempenho → Aplicar preset leve no launcher. A opção Restaurar gráficos recupera a cópia completa do options.txt guardada antes da primeira aplicação.
+
+O instalador é local e não possui assinatura digital. A compilação e as verificações locais estão descritas na entrega. A melhoria de FPS depende do computador.
+
+O launcher guarda configurações em %LOCALAPPDATA%\FlenxLauncher. A instalação cria uma pasta de versão própria no destino escolhido. Para remover os arquivos instalados, feche o launcher e os jogos, exclua a pasta de versão e seus atalhos. Os dados pessoais do Bedrock ficam nas pastas gerenciadas pelo jogo.

@@ -1,0 +1,433 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FlenxLauncher" Width="1240" Height="790" MinWidth="900" MinHeight="640"
+        Background="#101012" Foreground="#F5F0E9" FontFamily="Segoe UI Variable Text, Segoe UI"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Text" Color="#F5F0E9"/>
+    <SolidColorBrush x:Key="Muted" Color="#B9B1AA"/>
+    <SolidColorBrush x:Key="Accent" Color="#FFBA78"/>
+    <Style TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Button" TargetType="Button">
+      <Setter Property="Background" Value="#252124"/>
+      <Setter Property="Foreground" Value="{StaticResource Text}"/>
+      <Setter Property="BorderBrush" Value="#45383A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="17,10"/>
+      <Setter Property="MinHeight" Value="42"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" CornerRadius="6" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter RecognizesAccessKey="True" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#F1A665"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#FFE5B8"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".72"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".42"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Button}">
+      <Setter Property="Background" Value="#FFBA78"/>
+      <Setter Property="Foreground" Value="#231509"/>
+      <Setter Property="BorderBrush" Value="#FFD6AD"/>
+      <Setter Property="Padding" Value="21,12"/>
+    </Style>
+    <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource Button}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Margin" Value="0,0,0,7"/>
+      <Setter Property="Padding" Value="13,11"/>
+      <Style.Triggers>
+        <Trigger Property="Tag" Value="Selected">
+          <Setter Property="Background" Value="#30241F"/>
+          <Setter Property="BorderBrush" Value="#50382B"/>
+          <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="#18171A"/>
+      <Setter Property="BorderBrush" Value="#332D30"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="22"/>
+    </Style>
+    <Style x:Key="ProfileItem" TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Text}"/>
+      <Setter Property="Padding" Value="12,9"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="Row" Background="#201E21" Padding="{TemplateBinding Padding}" Margin="0,0,0,4" CornerRadius="5" BorderBrush="Transparent" BorderThickness="1">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Row" Property="Background" Value="#39291F"/>
+                <Setter TargetName="Row" Property="BorderBrush" Value="#825B42"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#FFBA78"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SessionProfilePicker" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{StaticResource Text}"/>
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Padding" Value="9,6"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                  <Border x:Name="Option" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Option" Property="Background" Value="#50382B"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Option" Property="Background" Value="#39291F"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <Border x:Name="Field" Background="#211E21" BorderBrush="#574236" BorderThickness="1" CornerRadius="5">
+                <DockPanel>
+                  <ToggleButton DockPanel.Dock="Right" Width="34" Focusable="False" AutomationProperties.Name="Mostrar perfis salvos"
+                                IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                    <ToggleButton.Template>
+                      <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent">
+                          <Path Data="M0 0 L4 4 L8 0" Stroke="#FFBA78" StrokeThickness="1.4" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                      </ControlTemplate>
+                    </ToggleButton.Template>
+                  </ToggleButton>
+                  <TextBox x:Name="PART_EditableTextBox" IsReadOnly="{TemplateBinding IsReadOnly}" Padding="10,0" Background="Transparent" BorderThickness="0" CaretBrush="#FFBA78"
+                           Foreground="{TemplateBinding Foreground}" VerticalContentAlignment="Center" MaxLength="32"/>
+                </DockPanel>
+              </Border>
+              <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
+                <Border Background="#1C191C" BorderBrush="#574236" BorderThickness="1" CornerRadius="5" Margin="0,3,0,0" Padding="4"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                  <ScrollViewer MaxHeight="184" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="#FFBA78"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="ScrollSpace" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="12"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Border Background="#181619" Padding="2,3">
+              <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True">
+                <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollSpace}"/></Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb MinHeight="26">
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="Grip" Background="#604638" CornerRadius="4"/>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Grip" Property="Background" Value="#B98156"/></Trigger>
+                          <Trigger Property="IsDragging" Value="True"><Setter TargetName="Grip" Property="Background" Value="#FFBA78"/></Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollSpace}"/></Track.IncreaseRepeatButton>
+              </Track>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <Grid Background="#101012">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="206"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Background="#151416" BorderBrush="#30282A" BorderThickness="0,0,1,0">
+      <Grid Margin="19,24,19,20">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="3,0,0,41">
+            <Border Width="34" Height="34" Background="#FFBA78" CornerRadius="8" Margin="0,0,11,0">
+              <Path Width="19" Height="19" Stretch="Uniform" Fill="#26170F"
+                    Data="M0 0 L20 0 L15 5 L6 5 L6 9 L15 9 L10 14 L6 14 L6 20 L0 20 Z M14 14 L20 8 L20 14 L14 20 Z"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="FLENX" FontSize="17" FontWeight="Bold"/>
+              <TextBlock Text="L A U N C H E R" FontSize="8" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+            </StackPanel>
+          </StackPanel>
+          <Button x:Name="NavPlay" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><Path Width="13" Height="13" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Data="M1 0 L13 6.5 L1 13 Z" Margin="0,0,12,0"/><TextBlock Text="Jogar"/></StackPanel>
+          </Button>
+          <Button x:Name="NavAccount" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><Path Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Data="M9 4 A2.5 2.5 0 1 1 4 4 A2.5 2.5 0 1 1 9 4 M1 13 L1 12 A5.5 4 0 0 1 12 12 L12 13" Margin="0,0,12,0"/><TextBlock Text="Conta"/></StackPanel>
+          </Button>
+          <Button x:Name="NavInstances" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><Path Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Data="M0 4 L9 4 L9 13 L0 13 Z M4 4 L4 0 L13 0 L13 9 L9 9" Margin="0,0,12,0"/><TextBlock Text="Instâncias"/></StackPanel>
+          </Button>
+          <Button x:Name="NavFiles" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><Path Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Data="M0 3 L5 3 L7 5 L13 5 L13 12 L0 12 Z" Margin="0,0,12,0"/><TextBlock Text="Arquivos"/></StackPanel>
+          </Button>
+        </StackPanel>
+        <Border Grid.Row="2" BorderBrush="#332B2E" BorderThickness="0,1,0,0" Padding="3,15,0,0">
+          <StackPanel>
+            <TextBlock Text="Minecraft para Windows" FontSize="11" FontWeight="SemiBold"/>
+            <TextBlock x:Name="RailVersion" Text="Verificando instalação…" FontSize="11" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <Grid Margin="30,25,30,17" MaxWidth="1280">
+          <StackPanel x:Name="PlayPage">
+            <Grid Margin="0,0,0,19">
+              <TextBlock Text="Jogar" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <Border HorizontalAlignment="Right" VerticalAlignment="Center" Padding="11,5" Background="#201D1E" BorderBrush="#3E3537" BorderThickness="1" CornerRadius="11">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse x:Name="InstallIndicator" Width="7" Height="7" Fill="#FFBA78" Margin="0,0,7,0"/>
+                  <TextBlock x:Name="InstallLabel" Text="Verificando instalação…" FontSize="11.5"/>
+                </StackPanel>
+              </Border>
+            </Grid>
+            <Border CornerRadius="11" BorderBrush="#5B392A" BorderThickness="1">
+              <Grid Height="423">
+                <Border CornerRadius="10">
+                  <Border.Background><ImageBrush x:Name="HeroArt" Stretch="UniformToFill" AlignmentY="Center"/></Border.Background>
+                </Border>
+                <Border CornerRadius="10">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                      <GradientStop Color="#FA121011" Offset="0"/>
+                      <GradientStop Color="#E4161212" Offset=".29"/>
+                      <GradientStop Color="#76171010" Offset=".58"/>
+                      <GradientStop Color="#00171010" Offset=".87"/>
+                    </LinearGradientBrush>
+                  </Border.Background>
+                </Border>
+                <Border CornerRadius="10">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                      <GradientStop Color="#00151010" Offset=".57"/>
+                      <GradientStop Color="#9A151010" Offset="1"/>
+                    </LinearGradientBrush>
+                  </Border.Background>
+                </Border>
+                <StackPanel Margin="34,0,20,35" VerticalAlignment="Bottom" HorizontalAlignment="Left">
+                  <StackPanel Orientation="Horizontal">
+                    <Rectangle Fill="{StaticResource Accent}" Width="20" Height="1" Margin="0,0,10,0"/>
+                    <TextBlock Text="MINECRAFT PARA WINDOWS" Foreground="{StaticResource Accent}" FontSize="12" FontWeight="Bold"/>
+                  </StackPanel>
+                  <TextBlock Text="Bedrock&#10;Edition" FontFamily="Bahnschrift, Segoe UI" FontSize="76" FontWeight="Bold"
+                             LineStackingStrategy="BlockLineHeight" LineHeight="72" Margin="-4,9,0,17"
+                             AutomationProperties.Name="Bedrock Edition"/>
+                  <WrapPanel>
+                    <Button x:Name="LaunchButton" Style="{StaticResource Primary}" IsEnabled="False" MinWidth="148" Margin="0,0,8,5">
+                      <StackPanel Orientation="Horizontal">
+                        <Path Data="M0 0 L10 6 L0 12 Z" Width="10" Height="12" Stretch="Uniform" Fill="#231509" Margin="0,0,11,0"/>
+                        <TextBlock Text="Jogar agora"/>
+                      </StackPanel>
+                    </Button>
+                    <Button x:Name="GetBedrock" Content="Instalar Minecraft ↗" Style="{StaticResource Primary}" Visibility="Collapsed" Margin="0,0,8,5"/>
+                    <Button x:Name="CheckBedrock" Content="Verificar instalação" Style="{StaticResource Button}" Visibility="Collapsed" Margin="0,0,8,5"/>
+                    <Button x:Name="HeroAccount" Content="Gerenciar conta" Style="{StaticResource Button}" Margin="0,0,8,5"/>
+                    <Button x:Name="HeroPerformance" Content="Desempenho" Style="{StaticResource Button}" Margin="0,0,0,5"/>
+                  </WrapPanel>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Grid Margin="0,15,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Border Style="{StaticResource Card}" Padding="16,13">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,6,0">
+                    <TextBlock Text="Microsoft / Xbox" FontWeight="SemiBold" FontSize="14"/>
+                    <TextBlock Text="Perfil usado no Bedrock" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,3,0,0"/>
+                  </StackPanel>
+                  <Button x:Name="CardAccount" Grid.Column="1" Style="{StaticResource Button}" Content="Conta →" MinHeight="34" Padding="11,6"/>
+                </Grid>
+              </Border>
+              <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16,13">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,6,0">
+                    <TextBlock Text="Arquivos locais" FontWeight="SemiBold" FontSize="14"/>
+                    <TextBlock Text="Pacote e dados do jogo" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,3,0,0"/>
+                  </StackPanel>
+                  <Button x:Name="CardFiles" Grid.Column="1" Style="{StaticResource Button}" Content="Explorar →" MinHeight="34" Padding="11,6"/>
+                </Grid>
+              </Border>
+            </Grid>
+          </StackPanel>
+
+          <StackPanel x:Name="AccountPage" Visibility="Collapsed">
+            <TextBlock Text="Conta" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,19"/>
+            <Border Style="{StaticResource Card}" Padding="23">
+              <StackPanel>
+                <TextBlock Text="MICROSOFT / XBOX" FontSize="12" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                <TextBlock x:Name="ChosenProfile" Text="Nenhum perfil escolhido" FontSize="30" FontWeight="SemiBold" Margin="0,4,0,6"/>
+                <TextBlock Text="Perfil escolhido no FlenxLauncher. A sessão do Bedrock é gerenciada pelo app Xbox." FontSize="13" Foreground="{StaticResource Muted}"/>
+                <WrapPanel Margin="0,15,0,0">
+                  <Button x:Name="OpenXboxButton" Content="Abrir app Xbox ↗" Style="{StaticResource Button}" Margin="0,0,9,5"/>
+                  <Button x:Name="AccountLaunch" Content="Abrir Bedrock" Style="{StaticResource Button}" IsEnabled="False" Margin="0,0,0,5"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+              <StackPanel>
+                <TextBlock Text="Perfis salvos" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock x:Name="EmptyProfiles" Text="Adicione o gamertag Xbox de uma conta que você usa no Bedrock." Foreground="{StaticResource Muted}" FontSize="13" Margin="0,6,0,0"/>
+                <ListBox x:Name="ProfilesList" ItemContainerStyle="{StaticResource ProfileItem}" MaxHeight="142" Margin="0,8,0,0"
+                         Background="Transparent" BorderThickness="0" AutomationProperties.Name="Perfis Xbox salvos" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                <WrapPanel x:Name="SavedActions" Visibility="Collapsed" Margin="0,8,0,0">
+                  <Button x:Name="UseProfile" Content="Trocar no Xbox ↗" Style="{StaticResource Primary}" MinHeight="37" Margin="0,0,9,5"/>
+                  <Button x:Name="RemoveProfile" Content="Remover perfil salvo" Style="{StaticResource Button}" MinHeight="37" Margin="0,0,0,5"/>
+                </WrapPanel>
+                <Label Content="Gamertag" Target="{Binding ElementName=ProfileName}" Foreground="{StaticResource Muted}" FontSize="12" Padding="0" Margin="0,11,0,4"/>
+                <DockPanel>
+                  <Button x:Name="AddProfile" Content="Adicionar perfil" Style="{StaticResource Button}" DockPanel.Dock="Right" Margin="8,0,0,0" MinHeight="38"/>
+                  <TextBox x:Name="ProfileName" Background="#211E21" Foreground="{StaticResource Text}" BorderBrush="#574236" BorderThickness="1"
+                           CaretBrush="#FFBA78" VerticalContentAlignment="Center" Padding="10,3" MinHeight="38" MaxLength="32" FontSize="14"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+              <StackPanel>
+                <TextBlock Text="Sincronização entre PCs" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock x:Name="SyncLocation" Text="Escolha a mesma pasta compartilhada em cada PC para sincronizar os perfis e o perfil escolhido." Foreground="{StaticResource Muted}" FontSize="13" Margin="0,5,0,0"/>
+                <TextBlock x:Name="SyncStatus" Foreground="{StaticResource Accent}" FontSize="12" Margin="0,5,0,0" AutomationProperties.LiveSetting="Polite"/>
+                <WrapPanel Margin="0,12,0,0">
+                  <Button x:Name="ChooseSync" Content="Escolher pasta" Style="{StaticResource Button}" MinHeight="37" Margin="0,0,9,5"/>
+                  <Button x:Name="SyncNow" Content="Sincronizar agora" Style="{StaticResource Button}" MinHeight="37" Margin="0,0,9,5" IsEnabled="False"/>
+                  <Button x:Name="DisableSync" Content="Desvincular pasta" Style="{StaticResource Button}" MinHeight="37" Margin="0,0,0,5" IsEnabled="False"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <StackPanel x:Name="InstancesPage" Visibility="Collapsed">
+            <TextBlock Text="Instâncias" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,19"/>
+            <Border Style="{StaticResource Card}" Padding="23">
+              <StackPanel>
+                <TextBlock Text="MINECRAFT PARA WINDOWS" Foreground="{StaticResource Accent}" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Text="Bedrock em paralelo" FontSize="30" FontWeight="SemiBold" Margin="0,5,0,5"/>
+                <TextBlock x:Name="InstanceStatus" Text="Verificando…" Foreground="{StaticResource Muted}" FontSize="13"/>
+                <Label Content="Janela" Target="{Binding ElementName=InstanceNumber}" Foreground="{StaticResource Muted}" FontSize="12" Padding="0" Margin="0,14,0,4"/>
+                <ComboBox x:Name="InstanceNumber" Style="{StaticResource SessionProfilePicker}" IsEditable="True" IsReadOnly="True" IsTextSearchEnabled="False" HorizontalAlignment="Left" MinWidth="215" MinHeight="37" Panel.ZIndex="1"/>
+                <WrapPanel Margin="0,14,0,0">
+                  <Button x:Name="InstanceLaunch" Content="Abrir janela" Style="{StaticResource Primary}" IsEnabled="False" Margin="0,0,9,5"/>
+                  <Button x:Name="InstanceReconnect" Content="Reabrir com a conta do Xbox" Style="{StaticResource Button}" IsEnabled="False" Margin="0,0,0,5"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+              <StackPanel>
+                <TextBlock Text="Gamertag esperado nesta janela" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock x:Name="InstanceProfileStatus" Text="Confira a conta ativa no menu do Bedrock." Foreground="{StaticResource Muted}" FontSize="13" Margin="0,6,0,10"/>
+                <Label Content="Gamertag" Target="{Binding ElementName=InstanceProfile}" Foreground="{StaticResource Muted}" FontSize="12" Padding="0" Margin="0,0,0,4"/>
+                <DockPanel MaxWidth="590" HorizontalAlignment="Left">
+                  <Button x:Name="InstanceXbox" Content="Salvar gamertag" Style="{StaticResource Button}" DockPanel.Dock="Right" Margin="8,0,0,0" MinHeight="38"/>
+                  <ComboBox x:Name="InstanceProfile" Style="{StaticResource SessionProfilePicker}" IsEditable="True" MinWidth="220" MinHeight="37" IsTextSearchEnabled="False"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+              <StackPanel>
+                <TextBlock Text="Sessão Xbox" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="Se aparecer Entrar no Bedrock, use o seletor do próprio jogo. Sair da conta pelo app Xbox afeta todas as janelas deste usuário do Windows." Foreground="{StaticResource Muted}" FontSize="13" Margin="0,6,0,10"/>
+                <Button x:Name="InstanceOpenXbox" Content="Abrir app Xbox ↗" Style="{StaticResource Button}" HorizontalAlignment="Left" MinHeight="37"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <StackPanel x:Name="FilesPage" Visibility="Collapsed">
+            <TextBlock Text="Arquivos" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,19"/>
+            <Border x:Name="PerformanceCard" Style="{StaticResource Card}" Margin="0,0,0,12">
+              <StackPanel>
+                <TextBlock Text="Desempenho do Bedrock" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock Text="Reduz a distância de renderização para até 8 chunks e desativa nuvens, iluminação suave e efeitos visuais selecionados nos perfis locais. O launcher guarda os valores anteriores para restauração." Foreground="{StaticResource Muted}" FontSize="13" Margin="0,6,0,13"/>
+                <WrapPanel>
+                  <Button x:Name="ApplyPerformance" Content="Aplicar preset leve" Style="{StaticResource Primary}" Margin="0,0,8,5"/>
+                  <Button x:Name="RestorePerformance" Content="Restaurar gráficos" Style="{StaticResource Button}" Margin="0,0,0,5"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="Cópia local do pacote" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ExtractPath" Text="Verificando…" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,6,0,13"/>
+                <Button x:Name="OpenExtract" Content="Abrir cópia" Style="{StaticResource Primary}" HorizontalAlignment="Left" IsEnabled="False"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+              <StackPanel>
+                <TextBlock Text="Instalação do Windows" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock x:Name="InstallPath" Text="Verificando…" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,6,0,13"/>
+                <WrapPanel>
+                  <Button x:Name="OpenInstall" Content="Abrir instalação" Style="{StaticResource Button}" Margin="0,0,10,0" IsEnabled="False"/>
+                  <Button x:Name="RefreshButton" Content="Atualizar detecção" Style="{StaticResource Button}"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+              <StackPanel>
+                <TextBlock Text="Mundos e pacotes pessoais" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock x:Name="DataPath" Text="Verificando…" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,6,0,13"/>
+                <Button x:Name="OpenData" Content="Abrir dados do jogo" Style="{StaticResource Button}" HorizontalAlignment="Left" IsEnabled="False"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+      <Border Grid.Row="1" Margin="30,0" BorderBrush="#30292B" BorderThickness="0,1,0,0" MinHeight="40" Padding="0,9">
+        <TextBlock x:Name="Feedback" Text="Detectando o Minecraft para Windows…" FontSize="12" Foreground="{StaticResource Muted}"
+                   VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
