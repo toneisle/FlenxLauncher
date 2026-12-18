@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,7 +24,7 @@ jobs:
         with:
           distribution: zulu
           java-version: '8'
-      - run: HOMEBREW_NO_AUTO_UPDATE=1 brew install make ldid coreutils
+      - run: HOMEBREW_NO_AUTO_UPDATE=1 brew install make ldid
       - name: Preparar interface e recursos
         run: |
           mkdir -p kit
