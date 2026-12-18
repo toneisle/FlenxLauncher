@@ -1,0 +1,204 @@
+name: Compilar IPA
+on:
+  push:
+    branches: [fcl-ios-build]
+    paths: ['.github/workflows/fcl-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-iOS
+          ref: f98c4133c72d39e06ceac42b57cc4477c52105fc
+          path: amethyst
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '8'
+      - run: brew install make ldid coreutils
+      - name: Preparar interface e recursos
+        run: |
+          mkdir -p kit
+          cd kit
+          for t in dark light; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/FCL-Team/FoldCraftLauncher/6db8f76546de6352d67df2e679239c2821b03551/FCL/src/main/res/drawable/background_${t}.jpg" -o "$t.jpg"
+          done
+          cat > Home.m <<'END_FILE'
+          #import "LauncherNewsViewController.h"
+          #import "LauncherMenuViewController.h"
+          #import "LauncherNavigationController.h"
+          #import "LauncherPreferences.h"
+          #import "utils.h"
+          
+          @interface LauncherNavigationController (Home)
+          - (void)fclPlay;
+          - (NSString *)fclProfile;
+          @end
+          
+          @interface LauncherNewsViewController ()
+          @property(nonatomic,strong) UIImageView *wall;
+          @property(nonatomic,strong) UIButton *profile;
+          @property(nonatomic,strong) UIButton *account;
+          @end
+          
+          @implementation LauncherNewsViewController
+          - (id)init {
+              self = [super init];
+              if (self) self.title = @"Início";
+              return self;
+          }
+          - (NSString *)imageName { return @"MenuNews"; }
+          
+          - (UIButton *)tile:(NSString *)title symbol:(NSString *)symbol action:(NSInteger)tag {
+              UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
+              b.tag = tag;
+              b.accessibilityLabel = title;
+              b.tintColor = UIColor.whiteColor;
+              b.backgroundColor = tag == 10 ? [UIColor colorWithRed:0.07 green:0.47 blue:0.35 alpha:1] :
+                  [UIColor colorWithWhite:0.08 alpha:0.68];
+              b.layer.cornerRadius = 12;
+              b.titleLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
+              b.titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+              [b setImage:[UIImage systemImageNamed:symbol] forState:UIControlStateNormal];
+              if(tag >= 9) [b setTitle:[@"  " stringByAppendingString:title] forState:UIControlStateNormal];
+              [b addTarget:self action:@selector(tapped:) forControlEvents:UIControlEventTouchUpInside];
+              return b;
+          }
+          - (void)tapped:(UIButton *)sender {
+              LauncherMenuViewController *menu = sidebarViewController;
+              if (sender.tag == 9) { [menu selectAccount:sender]; return; }
+              if (sender.tag == 10) { [(LauncherNavigationController *)self.navigationController fclPlay]; return; }
+              NSIndexPath *path = [NSIndexPath indexPathForRow:sender.tag inSection:0];
+              if (path.row >= [menu.tableView numberOfRowsInSection:0]) return;
+              [menu.tableView selectRowAtIndexPath:path animated:NO scrollPosition:UITableViewScrollPositionNone];
+              [menu tableView:menu.tableView didSelectRowAtIndexPath:path];
+          }
+          - (void)refresh {
+              NSString *theme = self.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark ? @"dark.jpg" : @"light.jpg";
+              self.wall.image = [UIImage imageNamed:theme];
+              NSString *name = getPrefObject(@"internal.selected_account");
+              [self.account setTitle:name.length ? [@"  " stringByAppendingString:name] : @"  Conta" forState:UIControlStateNormal];
+              NSString *profile = [(LauncherNavigationController *)self.navigationController fclProfile];
+              [self.profile setTitle:profile.length ? [@"  " stringByAppendingString:profile] : @"  Versões" forState:UIControlStateNormal];
+          }
+          - (void)viewWillAppear:(BOOL)animated {
+              [super viewWillAppear:animated];
+              [self refresh];
+          }
+          - (void)traitCollectionDidChange:(UITraitCollection *)previous {
+              [super traitCollectionDidChange:previous];
+              if (self.wall) [self refresh];
+          }
+          - (void)viewDidLoad {
+              [super viewDidLoad];
+              self.wall = [[UIImageView alloc] initWithFrame:self.view.bounds];
+              self.wall.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+              self.wall.contentMode = UIViewContentModeScaleAspectFill;
+              self.wall.clipsToBounds = YES;
+              [self.view addSubview:self.wall];
+              UIStackView *rail = [[UIStackView alloc] initWithArrangedSubviews:@[
+                  [self tile:@"Gerenciar versões" symbol:@"square.stack.3d.up" action:1],
+                  [self tile:@"Instalar JAR" symbol:@"arrow.down.circle" action:4],
+                  [self tile:@"Controles" symbol:@"gamecontroller" action:3],
+                  [self tile:@"Configurações" symbol:@"gearshape" action:2]]];
+              self.account = [self tile:@"Conta" symbol:@"person.crop.circle" action:9];
+              self.profile = [self tile:@"Versões" symbol:@"cube" action:1];
+              self.profile.tag = 1;
+              UIStackView *panel = [[UIStackView alloc] initWithArrangedSubviews:@[
+                  self.account, self.profile, [self tile:@"Jogar" symbol:@"play.fill" action:10]]];
+              for (UIStackView *stack in @[rail,panel]) {
+                  stack.axis = UILayoutConstraintAxisVertical;
+                  stack.distribution = UIStackViewDistributionFillEqually;
+                  stack.spacing = 6;
+                  stack.translatesAutoresizingMaskIntoConstraints = NO;
+                  [self.view addSubview:stack];
+              }
+              UILayoutGuide *g = self.view.safeAreaLayoutGuide;
+              [NSLayoutConstraint activateConstraints:@[
+                  [rail.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:8],
+                  [rail.widthAnchor constraintEqualToConstant:46],
+                  [rail.centerYAnchor constraintEqualToAnchor:g.centerYAnchor],
+                  [rail.heightAnchor constraintEqualToAnchor:g.heightAnchor multiplier:0.84],
+                  [panel.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-8],
+                  [panel.widthAnchor constraintLessThanOrEqualToConstant:210],
+                  [panel.widthAnchor constraintLessThanOrEqualToAnchor:g.widthAnchor multiplier:0.64],
+                  [panel.bottomAnchor constraintEqualToAnchor:g.bottomAnchor constant:-8],
+                  [panel.heightAnchor constraintLessThanOrEqualToAnchor:g.heightAnchor multiplier:0.91]]];
+              NSLayoutConstraint *w = [panel.widthAnchor constraintEqualToConstant:210];
+              NSLayoutConstraint *h = [panel.heightAnchor constraintEqualToConstant:174];
+              w.priority = h.priority = 999;
+              w.active = h.active = YES;
+              [self refresh];
+          END_FILE
+          cat > Actions.inc <<'END_FILE'
+          - (NSString *)fclProfile { return self.versionTextField.text; }
+          - (void)fclPlay {
+              if (self.buttonInstall && self.buttonInstall.enabled) {
+                  [self performInstallOrShowDetails:self.buttonInstall];
+              } else if (self.buttonInstallItem && self.buttonInstallItem.enabled) {
+                  [self performInstallOrShowDetails:self.buttonInstallItem];
+              }
+          }
+          END_FILE
+          cat > aplicar.py <<'END_FILE'
+          from pathlib import Path
+          import sys, shutil, subprocess, hashlib
+          base = Path(__file__).resolve().parent
+          repo = Path(sys.argv[1]).resolve()
+          rev = "f98c4133c72d39e06ceac42b57cc4477c52105fc"
+          def git(*args):
+              return subprocess.check_output(["git", *args], cwd=repo).decode().strip()
+          if git("rev-parse","HEAD") != rev or git("status","--porcelain","--","Natives"):
+              sys.exit("Use uma cópia limpa do Amethyst em " + rev)
+          src = repo/"Natives"
+          def edit(name, old, new):
+              path = src/name
+              data = path.read_text(encoding="utf8")
+              if data.count(old)!=1: raise ValueError(name + ": " + old)
+              path.write_text(data.replace(old,new),encoding="utf8")
+          for theme,sha in [("dark","7ba8d720cbf17d11aa3af1859d5a687e7f3ac9b2"),("light","144e970d10ce182d2b7387fc85dd2196b2276b0d")]:
+              file = base/(theme+".jpg")
+              b=file.read_bytes()
+              if hashlib.sha1(b"blob %d\0"%len(b)+b).hexdigest()!=sha: raise ValueError(theme)
+              shutil.copyfile(file,src/"resources"/file.name)
+          home=src/"LauncherNewsViewController.m"
+          old=home.read_text(encoding="utf8")
+          tail=old[old.index("    if(!isJailbroken"):old.index("-(void)scrollViewDidScroll")]
+          home.write_text((base/"Home.m").read_text(encoding="utf8")+tail+"\n@end\n",encoding="utf8")
+          nav=src/"LauncherNavigationController.m"
+          data=nav.read_text(encoding="utf8")
+          assert data.rstrip().endswith("@end")
+          nav.write_text(data[:data.rindex("@end")]+(base/"Actions.inc").read_text(encoding="utf8")+"\n@end\n",encoding="utf8")
+          for suffix in [".h"," alloc"]:
+              edit("LauncherSplitViewController.m","LauncherProfilesViewController"+suffix,"LauncherNewsViewController"+suffix)
+          edit("LauncherMenuViewController.m","indexPathForRow:1 inSection:0","indexPathForRow:0 inSection:0")
+          edit("LauncherMenuViewController.m","self.lastSelectedIndex = 1;","self.lastSelectedIndex = 0;")
+          edit("Natives/Info.plist".split("/")[-1],"<key>CFBundleDisplayName</key>\n\t<string>Amethyst</string>","<key>CFBundleDisplayName</key>\n\t<string>FCL • Amethyst</string>")
+          print("Adaptação aplicada.")
+          END_FILE
+          python3 aplicar.py ../amethyst
+      - working-directory: amethyst
+        env:
+          CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+        run: |
+          gmake package PLATFORM=2 BOOTJDK="$JAVA_HOME/bin"
+          unzip -tq artifacts/*.ipa
+          unzip -Z1 artifacts/*.ipa > contents.txt
+          grep -Fx Payload/AngelAuraAmethyst.app/AngelAuraAmethyst contents.txt
+          grep -Fx Payload/AngelAuraAmethyst.app/dark.jpg contents.txt
+          grep -E 'java_runtimes/.+/libjvm.dylib$' contents.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FCL-Amethyst-iOS
+          path: amethyst/artifacts/*.ipa
+          if-no-files-found: error
+          compression-level: 0
