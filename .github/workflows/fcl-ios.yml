@@ -398,7 +398,7 @@ jobs:
             grep -E "java_runtimes/java-${version}-openjdk/.+/libjvm.dylib$" contents.txt
           done
           app=artifacts/Payload/AngelAuraAmethyst.app
-          lipo -verify_arch arm64 "$app/AngelAuraAmethyst"
+          lipo "$app/AngelAuraAmethyst" -verify_arch arm64
           plutil -lint "$app/Info.plist"
           test -s "$app/light.jpg"
           test -s "$app/dark.jpg"
