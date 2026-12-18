@@ -388,6 +388,7 @@ jobs:
         env:
           CMAKE_POLICY_VERSION_MINIMUM: '3.5'
         run: |
+          sed -i '' 's/-C JavaApp -j$(JOBS)/-C JavaApp -j1/' Makefile
           gmake package PLATFORM=2 BOOTJDK="$JAVA_HOME/bin"
           unzip -tq artifacts/*.ipa
           unzip -Z1 artifacts/*.ipa > contents.txt
