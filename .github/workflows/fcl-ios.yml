@@ -40,6 +40,7 @@ jobs:
           #import "utils.h"
           
           #import "PLProfiles.h"
+          #import "installer/ModpackInstallViewController.h"
           #import <CommonCrypto/CommonDigest.h>
           
           @interface FCLCatalog : UITableViewController <UISearchBarDelegate>
@@ -209,13 +210,17 @@ jobs:
           }
           - (void)downloads {
               UIAlertController *menu = [UIAlertController alertControllerWithTitle:@"Downloads" message:@"Modrinth" preferredStyle:UIAlertControllerStyleAlert];
-              for (NSString *kind in @[@"Mods",@"Modpacks"]) {
+              for (NSString *kind in @[@"Mods",@"Baixar arquivo .mrpack"]) {
                   [menu addAction:[UIAlertAction actionWithTitle:kind style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
                       FCLCatalog *catalog = [[FCLCatalog alloc] initWithStyle:UITableViewStyleInsetGrouped];
-                      catalog.pack = [kind isEqualToString:@"Modpacks"];
+                      catalog.pack = ![kind isEqualToString:@"Mods"];
                       [self presentViewController:[[UINavigationController alloc] initWithRootViewController:catalog] animated:YES completion:nil];
                   }]];
               }
+              [menu addAction:[UIAlertAction actionWithTitle:@"Instalar modpack" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+                  ModpackInstallViewController *installer = [ModpackInstallViewController new];
+                  [self presentViewController:[[UINavigationController alloc] initWithRootViewController:installer] animated:YES completion:nil];
+              }]];
               [menu addAction:[UIAlertAction actionWithTitle:@"Instalar JAR" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
                   LauncherMenuViewController *menuVC = sidebarViewController;
                   [menuVC tableView:menuVC.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:4 inSection:0]];
@@ -246,6 +251,14 @@ jobs:
           - (void)viewWillAppear:(BOOL)animated {
               [super viewWillAppear:animated]; self.navigationItem.prompt = [NSUserDefaults.standardUserDefaults stringForKey:@"FCLServer"];
               [self refresh];
+              [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refreshFromNotification:) name:@"FCLProfileChanged" object:nil];
+          }
+          - (void)viewDidDisappear:(BOOL)animated {
+              [super viewDidDisappear:animated];
+              [NSNotificationCenter.defaultCenter removeObserver:self name:@"FCLProfileChanged" object:nil];
+          }
+          - (void)refreshFromNotification:(NSNotification *)notification {
+              dispatch_async(dispatch_get_main_queue(), ^{ [self refresh]; });
           }
           - (void)traitCollectionDidChange:(UITraitCollection *)previous {
               [super traitCollectionDidChange:previous];
@@ -266,7 +279,7 @@ jobs:
                   [self tile:@"Configurações" symbol:@"gearshape" action:2]]];
               self.account = [self tile:@"Conta" symbol:@"person.crop.circle" action:9];
               self.profile = [self tile:@"Versões" symbol:@"cube" action:1];
-              self.profile.tag = 1;
+              self.profile.accessibilityHint = @"Abrir perfis de jogo";
               UIStackView *panel = [[UIStackView alloc] initWithArrangedSubviews:@[
                   self.account, self.profile, [self tile:@"Jogar" symbol:@"play.fill" action:10]]];
               for (UIStackView *stack in @[rail,panel]) {
@@ -364,6 +377,9 @@ jobs:
                   return argsFromJson;''')
           tools.write_text(java,encoding="utf8")
           edit("JavaLauncher.m","#include <dirent.h>","#include <mach/mach.h>\n#include <dirent.h>")
+          edit("LauncherNavigationController.m","PLProfiles.current.selectedProfileName = self.versionTextField.text;",'PLProfiles.current.selectedProfileName = self.versionTextField.text;\n    [NSNotificationCenter.defaultCenter postNotificationName:@"FCLProfileChanged" object:nil];')
+          edit("LauncherMenuViewController.m","- (void)updateAccountInfo {",'- (void)updateAccountInfo {\n    [NSNotificationCenter.defaultCenter postNotificationName:@"FCLProfileChanged" object:nil];')
+          edit("LauncherProfilesViewController.m","self.createButtonItem.sharesBackground = NO;", "#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000\n        if (@available(iOS 26.0, *)) self.createButtonItem.sharesBackground = NO;\n#endif")
           END_FILE
           python3 aplicar.py ../amethyst
       - working-directory: amethyst
@@ -375,7 +391,16 @@ jobs:
           unzip -Z1 artifacts/*.ipa > contents.txt
           grep -Fx Payload/AngelAuraAmethyst.app/AngelAuraAmethyst contents.txt
           grep -Fx Payload/AngelAuraAmethyst.app/dark.jpg contents.txt
-          grep -E 'java_runtimes/.+/libjvm.dylib$' contents.txt
+          for version in 8 17 21 25; do
+            grep -E "java_runtimes/java-${version}-openjdk/.+/libjvm.dylib$" contents.txt
+          done
+          app=artifacts/Payload/AngelAuraAmethyst.app
+          lipo -verify_arch arm64 "$app/AngelAuraAmethyst"
+          plutil -lint "$app/Info.plist"
+          test -s "$app/light.jpg"
+          test -s "$app/dark.jpg"
+          mv artifacts/*.ipa artifacts/FCL-Amethyst-iOS.ipa
+          shasum -a 256 artifacts/FCL-Amethyst-iOS.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: FCL-Amethyst-iOS
