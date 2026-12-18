@@ -380,13 +380,15 @@ jobs:
           edit("LauncherNavigationController.m","PLProfiles.current.selectedProfileName = self.versionTextField.text;",'PLProfiles.current.selectedProfileName = self.versionTextField.text;\n    [NSNotificationCenter.defaultCenter postNotificationName:@"FCLProfileChanged" object:nil];')
           edit("LauncherMenuViewController.m","- (void)updateAccountInfo {",'- (void)updateAccountInfo {\n    [NSNotificationCenter.defaultCenter postNotificationName:@"FCLProfileChanged" object:nil];')
           edit("LauncherProfilesViewController.m","self.createButtonItem.sharesBackground = NO;", "#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000\n        if (@available(iOS 26.0, *)) self.createButtonItem.sharesBackground = NO;\n#endif")
+          for source in ("LauncherNavigationController.m", "PickTextField.m"):
+              edit(source, "BOOL hasLiquidGlass = _UISolariumEnabled && _UISolariumEnabled();", "BOOL hasLiquidGlass = NO;")
           END_FILE
           python3 aplicar.py ../amethyst
       - working-directory: amethyst
         env:
           CMAKE_POLICY_VERSION_MINIMUM: '3.5'
         run: |
-          gmake -k package PLATFORM=2 BOOTJDK="$JAVA_HOME/bin"
+          gmake package PLATFORM=2 BOOTJDK="$JAVA_HOME/bin"
           unzip -tq artifacts/*.ipa
           unzip -Z1 artifacts/*.ipa > contents.txt
           grep -Fx Payload/AngelAuraAmethyst.app/AngelAuraAmethyst contents.txt
